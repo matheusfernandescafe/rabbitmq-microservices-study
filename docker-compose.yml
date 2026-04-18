@@ -1,17 +1,45 @@
-version: '3.8'
-
 services:
   rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq:3.13-management
     container_name: rabbitmq
     ports:
-      - "5672:5672"   # AMQP port
-      - "15672:15672" # Management UI
+      - "5672:5672"
+      - "15672:15672"
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-volumes:
-  rabbitmq_data:
+  publisher:
+    build:
+      context: ./src/Publisher
+      dockerfile: Dockerfile
+    container_name: publisher
+    ports:
+      - "5200:5200"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5200
+      - RabbitMq__ConnectionString=host=rabbitmq;port=5672;username=guest;password=guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  consumer:
+    build:
+      context: ./src/Consumer
+      dockerfile: Dockerfile
+    container_name: consumer
+    ports:
+      - "5100:5100"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5100
+      - RabbitMq__ConnectionString=host=rabbitmq;port=5672;username=guest;password=guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy

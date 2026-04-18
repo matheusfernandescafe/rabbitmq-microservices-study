@@ -1,0 +1,15 @@
+**/.vs
+**/bin
+**/obj
+**/.git
+**/.gitignore
+**/.kiro
+**/node_modules
+**/*.user
+**/*.suo
+**/TestResults
+**/Logs
+**/*.md
+**/docker-compose*.yml
+**/.dockerignore
+**/Dockerfile

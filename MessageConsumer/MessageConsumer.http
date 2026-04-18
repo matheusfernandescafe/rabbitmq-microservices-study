@@ -1,6 +1,0 @@
-@MessageConsumer_HostAddress = http://localhost:5228
-
-GET {{MessageConsumer_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
